@@ -82,7 +82,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 // --- Simba's key: arrives once in the link (#t=...), then lives only on this phone
 let token=store.get(TOKEN);
 const h=location.hash.match(/t=([0-9]+:[A-Za-z0-9_-]+)/);
-if(h){token=h[1];store.set(TOKEN,token);history.replaceState(null,'',location.pathname+location.search);}
+if(h){token=h[1];store.set(TOKEN,token);}   // the link keeps its key, so 'Add to Home Screen' carries it along
 
 const dec=new TextDecoder(), enc=new TextEncoder();
 let X, mem;
