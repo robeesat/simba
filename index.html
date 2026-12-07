@@ -4,65 +4,100 @@
 <meta charset="utf-8">
 <title>Simba</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#2a1d3a">
+<meta name="theme-color" content="#f6e3c8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Simba">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a toy that lives in her phone. IDEA: Simba's little world, edge to edge, no device chrome.
-   PICTURE: the pixel scene, with its sky and ground continued to every edge of the phone.
-   COLOUR: taken live from the scene itself. TYPE: system rounded, only in hints.
-   LAYOUT: one full-bleed stage; tap the upper half = TOP, lower half = BOTTOM, two fingers = menu. */
-:root{--t:#1c2340;--b:#2e4a34;--l:#1c2340;--r:#1c2340}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#000;color:#fff;font:16px/1.35 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;overscroll-behavior:none}
+/* VOICE: a pocket toy, warm and a little silly. IDEA: Simba's doghouse as an app: his window on top, wooden shelves of things to do below.
+   PICTURE: the live pixel scene, full width. COLOUR: cream wood by day, plum night; brown pixel outlines; heart red accent.
+   TYPE: Kiwi Maru (the house's own lettering). LAYOUT: header, scene, scrolling panel, pixel tab bar. */
+:root{--bg:#f6e3c8;--card:#fffaf1;--line:#8c4820;--ink:#3a2418;--sub:#8a6a55;--acc:#eb465a;--gold:#ffd98a;--soft:#f1d6b5}
+body.night{--bg:#231a33;--card:#33284a;--line:#110b1c;--ink:#f6ecff;--sub:#b3a6cc;--acc:#ff6f86;--gold:#f2c15c;--soft:#2c2240}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 16px/1.35 "Kiwi Maru",ui-rounded,system-ui,serif;transition:background .6s,color .6s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#stage{position:fixed;inset:0;background:linear-gradient(to bottom,var(--t) 50%,var(--b) 50%);transition:filter 1s}
-#stage.land{background:linear-gradient(to right,var(--l) 50%,var(--r) 50%)}
-#stage.land #bg{display:none}
-#stage.dim{filter:brightness(.45)}
-#bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
-#scr{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges}
-.fade{position:absolute;left:0;right:0;pointer-events:none}
-.ripple{position:fixed;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:radial-gradient(#fff6 0,#fff0 70%);pointer-events:none;animation:rp .5s ease-out forwards}
-.ripple b{position:absolute;left:50%;top:-22px;transform:translateX(-50%);font:600 12px/1 inherit;font-family:inherit;white-space:nowrap;padding:4px 8px;border-radius:10px;background:#0008;color:#fff}
-@keyframes rp{from{transform:scale(.4);opacity:1}to{transform:scale(1.25);opacity:0}}
-#coach{position:fixed;inset:0;display:none;flex-direction:column;z-index:5;background:#0009;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
-#coach .half{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:24px}
-#coach .half+.half{border-top:2px dashed #ffffff55}
-#coach h2{margin:0;font-size:clamp(26px,7vw,40px)}
-#coach p{margin:0;opacity:.85;font-size:15px}
-#coach .two{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 18px;border-radius:22px;background:#fff;color:#2a1d3a;font-weight:600;font-size:15px;white-space:nowrap}
-#coach .go{position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));text-align:center;font-size:13px;opacity:.7}
-#pill{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:4;display:none;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:24px;background:#000b;color:#fff;font-size:14px;white-space:nowrap}
-#pill button{height:34px;padding:0 14px;border:0;border-radius:17px;background:#ffd98a;color:#2a1d3a;font:600 14px inherit;font-family:inherit}
-#pill .x{background:transparent;color:#fff;padding:0 8px}
-#gate{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center;background:#2a1d3a}
-#gate h1{font-size:28px;margin:0}
-#gate input{width:min(90vw,420px);height:48px;border-radius:12px;border:0;padding:0 14px;font:16px ui-monospace,monospace}
-#gate button{height:48px;padding:0 28px;border-radius:24px;border:0;background:#fff3e2;color:#3a2418;font-weight:600;font-size:16px;font-family:inherit}
-#status{position:fixed;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));text-align:center;font-size:12px;opacity:.6;pointer-events:none;z-index:3}
-#loading{position:fixed;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;font-size:18px;background:#2a1d3a}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.px{border:3px solid var(--line);background:var(--card);clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px)}
+.ico{width:28px;height:28px;flex:none;shape-rendering:crispEdges}
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="bg"></canvas><canvas id="scr" width="320" height="170"></canvas></div>
-<div id="coach">
-  <div class="half"><h2>Tap up here</h2><p>= TOP button · ВЕРХ</p></div>
-  <div class="half"><h2>Tap down here</h2><p>= BOTTOM button · НИЗ</p></div>
-  <div class="two">✌ two fingers = menu · меню</div>
-  <div class="go">tap anywhere to start · нажми, чтобы начать</div>
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:var(--bg)}
+header h1{margin:0;font-size:22px;font-weight:500;letter-spacing:.5px;flex:1;white-space:nowrap}
+.lv{display:flex;align-items:center;gap:8px;padding:5px 10px;font-size:13px}
+.lv .bar{width:64px;height:8px;background:var(--soft);border:2px solid var(--line)}
+.lv .bar i{display:block;height:100%;background:var(--gold)}
+.wx{font-size:13px;color:var(--sub);white-space:nowrap}
+#hero{position:relative;flex:none;border-block:4px solid var(--line);background:#000;line-height:0}
+#scr{width:100%;aspect-ratio:320/170;display:block;image-rendering:pixelated}
+#panel{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 18px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+#panel h2{margin:4px 2px 0;font-size:15px;font-weight:500;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;text-align:left;min-height:84px;transition:transform .08s}
+.tile:active,.row:active,.chip:active{transform:translateY(2px)}
+.tile b{font-weight:500;font-size:16px}.tile small{font-size:12px;color:var(--sub)}
+.tile.hot{background:var(--gold);color:#3a2418}.tile.hot small{color:#6b4a2e}
+.row{display:flex;align-items:center;gap:12px;padding:12px;width:100%;text-align:left}
+.row .t{flex:1;display:flex;flex-direction:column;gap:2px}
+.row .t b{font-weight:500}.row .t span{font-size:13px;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .when{font-size:12px;color:var(--sub);white-space:nowrap;align-self:flex-start}
+.dot{width:10px;height:10px;background:var(--acc);flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 13px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{padding:10px;text-align:center}.stat b{display:block;font-size:22px;font-weight:500}.stat small{font-size:11px;color:var(--sub)}
+.seg{display:flex;gap:8px}.seg button{flex:1;padding:11px 6px;font-size:14px}.seg button.on{background:var(--gold)}
+.set{display:flex;flex-direction:column;gap:10px;padding:12px}
+.set label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.set input[type=time],.set select{font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:2px solid var(--line);padding:8px;border-radius:0;min-width:0;max-width:60%}
+.tog{width:52px;height:30px;border:3px solid var(--line);background:var(--soft);position:relative;flex:none}
+.tog i{position:absolute;top:2px;left:2px;width:20px;height:20px;background:var(--line);transition:left .15s}
+.tog.on{background:var(--gold)}.tog.on i{left:24px}
+.ctl{display:flex;flex-direction:column;gap:10px;flex:1}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:150px}
+.pad{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:18px;padding:10px;touch-action:none}
+.pad small{font-size:12px;color:var(--sub)}
+.pad.on{background:var(--gold);transform:translateY(2px)}
+.pad.big{grid-column:1/-1}
+.reacts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.reacts button{font-size:30px;padding:12px 0;line-height:1}
+.bar2{display:flex;gap:10px}.bar2 button{flex:1;padding:13px;font-size:15px}
+.hint{font-size:13px;color:var(--sub);text-align:center;margin:0}
+.empty{padding:22px;text-align:center;color:var(--sub)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:4px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 9px;font-size:11px;color:var(--sub);position:relative}
+nav button.on{color:var(--ink);background:var(--soft)}
+nav .badge{position:absolute;top:4px;left:calc(50% + 8px);min-width:18px;height:18px;padding:0 4px;background:var(--acc);color:#fff;font-size:11px;line-height:18px;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:10px 16px;font-size:14px;display:none;z-index:5;white-space:nowrap}
+#pill{display:none;align-items:center;gap:10px;padding:10px 12px;font-size:14px}
+#pill span{flex:1}
+#gate{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center;background:var(--bg)}
+#gate input{width:min(90vw,420px);height:48px;border:3px solid var(--line);padding:0 14px;font:16px ui-monospace,monospace;background:var(--card);color:var(--ink)}
+#gate button{padding:12px 26px;background:var(--gold)}
+#loading{position:fixed;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--bg)}
+#status{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 2px);text-align:center;font-size:11px;color:var(--sub);pointer-events:none;z-index:4}
+</style>
+<div id="app">
+  <header><h1>Simba</h1><span class="wx" id="wx"></span><span class="lv px" id="lv"></span></header>
+  <div id="hero"><canvas id="scr"></canvas></div>
+  <main id="panel"></main>
+  <nav id="nav"></nav>
 </div>
-<div id="pill"><span id="pillT">Add Simba to your home screen</span><button id="pillB">Add</button><button class="x" id="pillX">✕</button></div>
+<div id="toast" class="px"></div>
 <div id="gate">
-  <h1>Simba's Mansion</h1>
+  <h2>Simba's Mansion</h2>
   <p>Open the link Beej sent you, or paste Simba's key here.<br>Открой ссылку от Биджа или вставь ключ сюда.</p>
   <input id="key" placeholder="1234567890:AA..." autocomplete="off" spellcheck="false">
-  <button id="keyGo">Start · Старт</button>
+  <button id="keyGo" class="px">Start · Старт</button>
 </div>
 <div id="loading">Simba is waking up… 🐾</div>
 <div id="status"></div>
@@ -71,18 +106,15 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#000
 const KEY='simba-state', TOKEN='simba-token';
 const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-
-// --- Simba's key: arrives once in the link (#t=...), then lives only on this phone
 let token=store.get(TOKEN);
 const h=location.hash.match(/t=([0-9]+:[A-Za-z0-9_-]+)/);
 if(h){token=h[1];store.set(TOKEN,token);}   // the link keeps its key, so 'Add to Home Screen' carries it along
-
 const dec=new TextDecoder(), enc=new TextEncoder();
 let X, mem;
 const str=s=>{const b=enc.encode(s+'\0');const p=X.alloc(b.length);new Uint8Array(mem.buffer,p,b.length).set(b);return p;};
 const call=(fn,s)=>{const p=str(s);fn(p);X.free(p);};
 const outText=()=>dec.decode(new Uint8Array(mem.buffer,X.out_ptr(),X.out_len()));
-
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // --- sound: Simba's little buzzer, as a soft square wave
 let ac=null;
 const wake=()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){}};
@@ -99,104 +131,6 @@ const tone=(f,f2,ms,duty)=>{
 const wasi={environ_get:()=>0,environ_sizes_get:(a,b)=>{const v=new DataView(mem.buffer);v.setUint32(a,0,true);v.setUint32(b,0,true);return 0;},
   fd_seek:()=>70,fd_close:()=>0,proc_exit:c=>{throw new Error('exit '+c)},
   fd_write:(fd,iov,n,out)=>{const v=new DataView(mem.buffer);let t=0;for(let i=0;i<n;i++)t+=v.getUint32(iov+i*8+4,true);v.setUint32(out,t,true);return 0;}};
-
-// --- screen
-const cv=$('scr'),cx=cv.getContext('2d'),img=cx.createImageData(320,170),px32=new Uint32Array(img.data.buffer);
-const lut=new Uint32Array(65536);
-for(let c=0;c<65536;c++){const r=(c>>11)&31,g=(c>>5)&63,b=c&31;lut[c]=0xff000000|(((b<<3)|(b>>2))<<16)|(((g<<2)|(g>>4))<<8)|((r<<3)|(r>>2));}
-const draw=()=>{const fb=new Uint8Array(mem.buffer,X.fb(),320*170*2);for(let i=0,j=0;i<54400;i++,j+=2)px32[i]=lut[(fb[j]<<8)|fb[j+1]];cx.putImageData(img,0,0);};
-
-// --- touch: upper half = TOP, lower half = BOTTOM, two fingers = both (menu)
-const st={top:0,bot:0};
-const push=()=>X&&X.btn(st.top,st.bot);
-const fingers=new Map();          // pointerId -> {zone,t0}
-let relT=null;
-const apply=()=>{
-  clearTimeout(relT);
-  let top=0,bot=0,minT=Infinity;
-  if(fingers.size>=2){top=bot=1;}
-  else for(const f of fingers.values()){if(f.zone==='top')top=1;else bot=1;}
-  for(const f of fingers.values())minT=Math.min(minT,f.t0);
-  // a quick tap still lasts long enough for the house to notice it
-  const was={top:st.top,bot:st.bot};
-  const rel=()=>{st.top=top;st.bot=bot;push();};
-  if((was.top&&!top)||(was.bot&&!bot)){const held=performance.now()-lastDown;relT=setTimeout(rel,Math.max(0,90-held));if(top||bot){st.top|=top;st.bot|=bot;push();}}
-  else rel();
-};
-let lastDown=0;
-const ripple=(x,y,label)=>{const r=document.createElement('div');r.className='ripple';r.style.left=x+'px';r.style.top=y+'px';if(label){const b=document.createElement('b');b.textContent=label;r.appendChild(b);}document.body.appendChild(r);setTimeout(()=>r.remove(),520);};
-const stage=$('stage');
-stage.addEventListener('pointerdown',e=>{
-  e.preventDefault();wake();lastDown=performance.now();
-  const zone=e.clientY<innerHeight/2?'top':'bot';
-  fingers.set(e.pointerId,{zone,t0:lastDown});
-  try{stage.setPointerCapture(e.pointerId)}catch(_){}
-  ripple(e.clientX,e.clientY,fingers.size>=2?'menu':(zone==='top'?'TOP':'BOTTOM'));
-  apply();
-});
-const lift=e=>{if(fingers.delete(e.pointerId))apply();};
-stage.addEventListener('pointerup',lift);stage.addEventListener('pointercancel',lift);
-stage.addEventListener('contextmenu',e=>e.preventDefault());
-const keys={ArrowUp:'top',ArrowDown:'bot'};
-addEventListener('keydown',e=>{if(e.repeat)return;wake();if(keys[e.key]){st[keys[e.key]]=1;push();}if(e.key===' '){st.top=st.bot=1;push();}});
-addEventListener('keyup',e=>{if(keys[e.key]){st[keys[e.key]]=0;push();}if(e.key===' '){st.top=st.bot=0;push();}});
-
-// --- full-bleed layout: the scene as big as it fits, its edges continued to the phone's edges
-const cvs=$('scr');let geo=null,bgKey='';
-const layout=()=>{
-  const W=innerWidth,H=innerHeight,k=Math.min(W/320,H/170);
-  const w=Math.round(320*k),h=Math.round(170*k);
-  cvs.style.width=w+'px';cvs.style.height=h+'px';cvs.style.left=Math.round((W-w)/2)+'px';
-  // in portrait sit Simba a little below the middle, where a thumb rests naturally
-  cvs.style.top=(W/H<1?Math.round((H-h)*0.52):Math.round((H-h)/2))+'px';
-  stage.classList.toggle('land',W/H>320/170);
-  geo={W,H,k,x:Math.round((W-w)/2),y:parseInt(cvs.style.top),w,h};bgKey='';
-};
-addEventListener('resize',layout);layout();
-const avg=(idx)=>{let r=0,g=0,b=0;for(const i of idx){const v=px32[i];r+=v&255;g+=(v>>8)&255;b+=(v>>16)&255;}const n=idx.length;return `rgb(${r/n|0},${g/n|0},${b/n|0})`;};
-const rowIdx=y=>{const a=[];for(let x=0;x<320;x+=4)a.push(y*320+x);return a;}, colIdx=x=>{const a=[];for(let y=0;y<170;y+=4)a.push(y*320+x);return a;};
-const RT=rowIdx(0),RB=rowIdx(169),CL=colIdx(0),CR=colIdx(319);
-const meta=document.querySelector('meta[name=theme-color]');
-// paint more of Simba's world around the scene, in the same chunky pixels: sky (with stars at night) above, grass below
-const bg=$('bg'),bx=bg.getContext('2d');
-const rgbOf=c=>c.match(/\d+/g).map(Number);
-const shade=(c,f)=>`rgb(${c.map(v=>Math.max(0,Math.min(255,v*f|0))).join(',')})`;
-let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const paintBg=(t,b2)=>{
-  if(!geo)return;const key=t+b2+geo.W+geo.H;if(key===bgKey)return;bgKey=key;
-  const P=Math.max(1,Math.round(geo.k)),cw=Math.ceil(geo.W/P),ch=Math.ceil(geo.H/P);
-  bg.width=cw;bg.height=ch;
-  const top=rgbOf(t),bot=rgbOf(b2),y0=Math.round(geo.y/P),y1=Math.round((geo.y+geo.h)/P);
-  // sky: the scene's own top colour, a little deeper towards the top of the phone
-  for(let y=0;y<y0;y++){bx.fillStyle=shade(top,0.72+0.28*(y/Math.max(1,y0)));bx.fillRect(0,y,cw,1);}
-  const lum=top[0]*0.3+top[1]*0.59+top[2]*0.11;
-  seed=11;
-  if(lum<90)for(let i=0;i<cw*y0/90;i++){const x=rnd()*cw|0,y=rnd()*y0|0;bx.fillStyle=rnd()<0.2?'#fff':'#c8d0ff';bx.globalAlpha=0.45+rnd()*0.55;bx.fillRect(x,y,1,1);}
-  else for(let i=0;i<cw*y0/1400;i++){const x=rnd()*cw|0,y=rnd()*y0*0.8|0,w=10+rnd()*22|0;bx.globalAlpha=0.35;bx.fillStyle='#fff';bx.fillRect(x,y,w,3);bx.fillRect(x+3,y-2,w-8,2);}
-  bx.globalAlpha=1;
-  // ground: the scene's grass, darker as it goes down, with little tufts and a few flowers
-  for(let y=y1;y<ch;y++){bx.fillStyle=shade(bot,1-0.35*((y-y1)/Math.max(1,ch-y1)));bx.fillRect(0,y,cw,1);}
-  for(let i=0;i<cw*(ch-y1)/40;i++){const x=rnd()*cw|0,y=y1+2+(rnd()*(ch-y1-3)|0);bx.fillStyle=shade(bot,rnd()<0.5?1.18:0.82);bx.fillRect(x,y,1,2);bx.fillRect(x+1,y+1,1,1);}
-  const fl=['#ff7aa0','#ffd36e','#ffffff'];
-  for(let i=0;i<cw/40;i++){const x=rnd()*cw|0,y=y1+4+(rnd()*(ch-y1-6)|0);bx.fillStyle=fl[i%3];bx.globalAlpha=lum<90?0.5:1;bx.fillRect(x,y,2,2);bx.fillStyle='#4f8a3c';bx.fillRect(x,y+2,1,2);}
-  bx.globalAlpha=1;
-};
-let edgeN=0;
-const edges=()=>{if(++edgeN%3)return;const t=avg(RT);const sv=stage.style;sv.setProperty('--t',t);sv.setProperty('--b',avg(RB));sv.setProperty('--l',avg(CL));sv.setProperty('--r',avg(CR));if(meta.content!==t)meta.content=t;if(!stage.classList.contains('land'))paintBg(t,avg(RB));};
-
-// --- first launch: show how touching works
-const coach=$('coach');
-const showCoach=()=>{coach.style.display='flex';};
-coach.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();coach.style.display='none';store.set('simba-coached','1');wake();});
-
-// --- "add to home screen" pill, only in the browser
-const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-let installEv=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(!standalone&&!store.get('simba-noinstall'))$('pill').style.display='flex';});
-$('pillB').onclick=async()=>{if(installEv){installEv.prompt();await installEv.userChoice.catch(()=>{});installEv=null;$('pill').style.display='none';}else{$('pillT').textContent='Share › Add to Home Screen';$('pillB').style.display='none';}};
-$('pillX').onclick=()=>{$('pill').style.display='none';store.set('simba-noinstall','1');};
-if(!standalone&&/iPhone|iPad/.test(navigator.userAgent)&&!store.get('simba-noinstall'))$('pill').style.display='flex';
-['pill','gate'].forEach(id=>$(id).addEventListener('pointerdown',e=>e.stopPropagation()));
 
 // --- Telegram: the page is Simba's postman
 const api=m=>`https://api.telegram.org/bot${token}/${m}`;
@@ -243,6 +177,7 @@ async function weather(){
     const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`;
     const d=await (await fetch(u)).json();
     X.weather(lat,lon,d.utc_offset_seconds|0,d.current.temperature_2m,d.current.weather_code|0,d.current.is_day|0,d.daily.temperature_2m_max[0],d.daily.temperature_2m_min[0],d.daily.precipitation_probability_max[0]|0);
+    $('wx').textContent=Math.round(d.current.temperature_2m)+'°';
   }catch(e){}
 }
 const locate=()=>{try{navigator.geolocation.getCurrentPosition(p=>{lat=p.coords.latitude;lon=p.coords.longitude;weather();},()=>{},{maximumAge:3600e3,timeout:15000});}catch(e){}};
@@ -252,6 +187,144 @@ let lastSave='';
 const save=()=>{if(!X)return;X.save();const s=outText();if(s!==lastSave){lastSave=s;store.set(KEY,s);}};
 addEventListener('visibilitychange',()=>{if(document.hidden)save();});
 addEventListener('pagehide',save);
+
+
+// --- pixel icons, drawn from little grids
+const ICONS={"home": ["....kk....", "...krrk...", "..krrrrk..", ".krrrrrrk.", "krrrrrrrrk", ".kwwwwwwk.", ".kwwkkwwk.", ".kwkyykwk.", ".kwkyykwk.", ".kkkkkkkk."], "mail": ["..........", "kkkkkkkkkk", "kwkwwwwkwk", "kwwkwwkwwk", "kwwwkkwwwk", "kwwwwwwwwk", "kwwwwwwwwk", "kkkkkkkkkk", "..........", ".........."], "play": ["..........", "..........", ".kkkkkkkk.", "kggkggggrk", "kkkkkgggrk", "kggkgggggk", "kgggggbggk", ".kkk..kkk.", "..........", ".........."], "gear": ["...kkkk...", "..kggggk..", "kkggggggkk", "kggkkkkggk", "kgk....kgk", "kgk....kgk", "kggkkkkggk", "kkggggggkk", "..kggggk..", "...kkkk..."], "paw": ["..kk..kk..", ".kbbkkbbk.", ".kbbkkbbk.", "k.kk..kk.k", "kbk....kbk", ".k.kkkk.k.", "..kbbbbk..", ".kbbbbbbk.", ".kbbbbbbk.", "..kkkkkk.."], "heart": ["..........", ".kk....kk.", "krrk..krrk", "krwrkkrrrk", "krrrrrrrrk", ".krrrrrrk.", "..krrrrk..", "...krrk...", "....kk....", ".........."], "bone": ["..........", ".kk....kk.", "kwwk..kwwk", "kwwwkkwwwk", ".kwwwwwwk.", ".kwwwwwwk.", "kwwwkkwwwk", "kwwk..kwwk", ".kk....kk.", ".........."], "ball": ["...kkkk...", "..kyyyyk..", ".kyywyyyk.", "kyywyyyyyk", "kyyyyyyyyk", "kwwwwwwwwk", "kyyyyyyyyk", ".kyyyyyyk.", "..kyyyyk..", "...kkkk..."], "moon": ["...kkk....", "..kyyk....", ".kyyk.....", "kyyk......", "kyyk......", "kyyk......", "kyyyk.....", ".kyyykkkk.", "..kyyyyyk.", "...kkkkk.."], "mic": ["...kkkk...", "..kggggk..", "..kgkkgk..", "..kggggk..", "..kgkkgk..", "..kggggk..", "k..kkkk..k", ".k......k.", "..kkkkkk..", "....kk...."], "bell": ["....kk....", "...kyyk...", "..kyyyyk..", "..kyyyyk..", ".kyyyyyyk.", ".kyyyyyyk.", "kyyyyyyyyk", "kkkkkkkkkk", "....kk....", ".........."], "note": ["....kkkkk.", "....krrrk.", "....kkkrk.", "....k..rk.", "....k..rk.", ".kkkk.kkk.", "krrrkkrrrk", "krrrkkrrrk", ".kkk..kkk.", ".........."], "star": ["....kk....", "....kk....", "...kyyk...", "kkkkyykkkk", ".kyyyyyyk.", "..kyyyyk..", "..kyyyyk..", ".kyykkyyk.", ".kk....kk.", ".........."]};
+const PAL={k:'var(--line)',r:'#eb465a',w:'#fffaf1',b:'#c97a3c',y:'#ffcf4a',g:'#c9b8a6',o:'#f08a3c'};
+const ico=n=>{const g=ICONS[n];let r='';g.forEach((row,y)=>{[...row].forEach((c,x)=>{if(c!=='.')r+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${PAL[c]}"/>`;});});return `<svg class="ico" viewBox="0 0 10 10" aria-hidden="true">${r}</svg>`;};
+
+// --- the scene: drawn crisp at the phone's real resolution
+const off=document.createElement('canvas');off.width=320;off.height=170;
+const ox=off.getContext('2d'),img=ox.createImageData(320,170),px32=new Uint32Array(img.data.buffer);
+const lut=new Uint32Array(65536);
+for(let c=0;c<65536;c++){const r=(c>>11)&31,g=(c>>5)&63,b=c&31;lut[c]=0xff000000|(((b<<3)|(b>>2))<<16)|(((g<<2)|(g>>4))<<8)|((r<<3)|(r>>2));}
+const cv=$('scr'),cx=cv.getContext('2d');
+const fit=()=>{const w=Math.round(cv.clientWidth*(devicePixelRatio||1));cv.width=w;cv.height=Math.round(w*170/320);cx.imageSmoothingEnabled=false;};
+addEventListener('resize',fit);
+const draw=()=>{const fb=new Uint8Array(mem.buffer,X.fb(),320*170*2);for(let i=0,j=0;i<54400;i++,j+=2)px32[i]=lut[(fb[j]<<8)|fb[j+1]];ox.putImageData(img,0,0);cx.imageSmoothingEnabled=false;cx.drawImage(off,0,0,cv.width,cv.height);};
+
+// --- the house's two buttons, still there for games and the tour
+const st={top:0,bot:0};const push=()=>X&&X.btn(st.top,st.bot);
+const t0s={};
+const press=(k,down)=>{if(down){t0s[k]=performance.now();st[k]=1;push();}else{const left=90-(performance.now()-(t0s[k]||0));setTimeout(()=>{st[k]=0;push();},Math.max(0,left));}};
+const tap=k=>{press(k,true);press(k,false);};
+const act=(a,n=0,n2=0,n3=-1)=>{wake();X.act(a,n,n2,n3);setTimeout(refresh,60);};
+
+// --- words, in her language
+const L={en:{home:'Home',msgs:'Messages',play:'Play',set:'Settings',pet:'Pet',petS:'He loves it',hug:'Send a hug',hugS:'to Beej',feed:'Feed',feedS:'Dinner time',full:'Not hungry',fetch:'Fetch',fetchS:'Throw the ball',nap:'Nap',napS:'Sleepy time',sing:'Karaoke',singS:'Pick a song',lv:'Level',fed:'meals in a row',days:'days together',alarm:'alarm',none:'No messages yet. Simba will bark when Beej writes!',kar:'Karaoke',games:'Games',tricks:'Tricks',best:'best',lang:'Language',sound:'Sound',alarmT:'Alarm',time:'Time',rep:['Once','Daily','Weekdays'],song:'Wake-up song',simbaSong:"Simba's wake-up song",tour:'Welcome tour again',next:'Next',close:'Close',react:'React',back:'Back',done:'Done',lang2:'Language',top:'TOP',bot:'BOTTOM',quit:'Stop game',beat:'Tap to the beat',stop:'Stop',snooze:'9 more minutes',up:"I'm up!",yes:'Connect',no:'Not now',wait:'Waiting for Beej to send /claim to the bot…',pairQ:'Someone wants to connect',add:'Add Simba to your home screen',addIos:'Tap Share, then “Add to Home Screen”',on:'On',off:'Off',gameHint:'The game shows which button to use',plus10:'+10 min',saveT:'Save',choose:'Choose'},
+ ru:{home:'Дом',msgs:'Сообщения',play:'Играть',set:'Настройки',pet:'Погладить',petS:'Ему нравится',hug:'Обнимашки',hugS:'для Биджа',feed:'Покормить',feedS:'Время ужина',full:'Не голоден',fetch:'Мячик',fetchS:'Брось мяч',nap:'Поспать',napS:'Сонное время',sing:'Караоке',singS:'Выбери песню',lv:'Уровень',fed:'кормлений подряд',days:'дней вместе',alarm:'будильник',none:'Пока нет сообщений. Симба залает, когда Бидж напишет!',kar:'Караоке',games:'Игры',tricks:'Трюки',best:'рекорд',lang:'Язык',sound:'Звук',alarmT:'Будильник',time:'Время',rep:['Один раз','Каждый день','По будням'],song:'Песня будильника',simbaSong:'Песенка Симбы',tour:'Экскурсия ещё раз',next:'Дальше',close:'Закрыть',react:'Ответить',back:'Назад',done:'Готово',lang2:'Язык',top:'ВЕРХ',bot:'НИЗ',quit:'Закончить игру',beat:'Стучи в такт',stop:'Стоп',snooze:'Ещё 9 минут',up:'Я встала!',yes:'Подключить',no:'Не сейчас',wait:'Ждём, пока Бидж отправит боту /claim…',pairQ:'Кто-то хочет подключиться',add:'Добавь Симбу на главный экран',addIos:'Нажми «Поделиться», затем «На экран Домой»',on:'Вкл',off:'Выкл',gameHint:'Игра подскажет, какую кнопку нажать',plus10:'+10 мин',saveT:'Сохранить',choose:'Выбрать'}};
+let S=null,tab='home',lastKey='';
+const T=()=>L[S&&S.lang?'ru':'en'];
+const hhmm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const when=d=>{if(!d)return'';const t=new Date(d*1000),now=new Date();const same=t.toDateString()===now.toDateString();return same?t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):t.toLocaleDateString(S.lang?'ru':'en',{day:'numeric',month:'short'});};
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let installEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;lastKey='';});
+const pill=()=>standalone||store.get('simba-noinstall')?'':`<div class="px" id="pill" style="display:flex">${ico('star')}<span>${installEv?T().add:T().addIos}</span>${installEv?`<button class="chip px" data-a="install">OK</button>`:''}<button data-a="noinstall" style="padding:0 6px">✕</button></div>`;
+
+// which controls the panel needs right now
+const ctxOf=s=>{
+  if(s.mode===0)return'setup';
+  if(s.mode===3)return'pair';
+  if(s.mode===6||s.mode===7)return'game';
+  if(s.mode===9)return s.kAlarm?'alarm':'kar';
+  if(s.mode===2||s.mode===5)return'msg';
+  if(s.mode===8){if(s.sl===7)return'tour';if(s.sl===8)return'anniv';if(s.sl===6)return'time';return'menu';}
+  return'tab';
+};
+const padsHtml=(a,b,extra='')=>`<div class="ctl"><div class="pads"><button class="pad px" data-pad="top">${a}</button><button class="pad px" data-pad="bot">${b}</button></div>${extra}</div>`;
+function renderCtx(c){
+  const t=T();
+  switch(c){
+    case'setup':return `<p class="empty">${t.wait}</p>`;
+    case'pair':return `<p class="hint">${t.pairQ}</p>`+padsHtml(`${ico('heart')}${t.yes}`,t.no);
+    case'game':return padsHtml(`▲ ${t.top}`,`▼ ${t.bot}`,`<p class="hint">${t.gameHint}</p><div class="bar2"><button class="px" data-a="17">${t.quit}</button></div>`);
+    case'kar':return padsHtml(`${ico('note')}${t.beat}`,`■ ${t.stop}`);
+    case'alarm':return padsHtml(`${ico('moon')}${t.snooze}`,`${ico('bell')}${t.up}`);
+    case'msg':return `<div class="ctl"><h2>${t.react}</h2><div class="reacts"><button class="px" data-a="7" data-n="0">❤️</button><button class="px" data-a="7" data-n="1">😂</button><button class="px" data-a="7" data-n="2">🥺</button></div><div class="bar2"><button class="px" data-a="8">${t.close}</button><button class="px" data-tap="top">${t.next} ▶</button></div></div>`;
+    case'tour':return padsHtml(S.ss===0?`🌐 ${t.lang2}`:`◀ ${t.back}`,S.ss===6?`${ico('heart')}${t.done}`:`${t.next} ▶`);
+    case'anniv':return S.ss===0?`<div class="ctl"><div class="pads"><button class="pad px big" data-pad="bot">${ico('heart')}${t.next} ▶</button></div></div>`:padsHtml(`◀ ${t.back}`,S.ss===5?`${ico('heart')}${t.done}`:`${t.next} ▶`);
+    case'time':return padsHtml(t.plus10,`${ico('bell')}${t.saveT}`);
+    default:return padsHtml(`${t.next} ▼`,`${t.choose} ●`,`<div class="bar2"><button class="px" data-a="8">${t.close}</button></div>`);
+  }
+}
+function renderTab(){
+  const t=T(),s=S;
+  if(tab==='home'){
+    const al=s.al.on?hhmm(s.al.min):'—';
+    const pct=Math.max(0,Math.min(100,((s.xp-s.lo)/Math.max(1,s.hi-s.lo))*100|0));
+    return pill()+`<div class="stats"><div class="stat px"><b>${s.streak}</b><small>${t.fed}</small></div><div class="stat px"><b>${s.days}</b><small>${t.days}</small></div><div class="stat px"><b>${al}</b><small>${t.alarm}</small></div></div>
+    <div class="grid">
+      <button class="tile px" data-a="1">${ico('paw')}<b>${t.pet}</b><small>${t.petS}</small></button>
+      <button class="tile px" data-a="2">${ico('heart')}<b>${t.hug}</b><small>${t.hugS}</small></button>
+      <button class="tile px ${s.hungry?'hot':''}" data-a="3">${ico('bone')}<b>${t.feed}</b><small>${s.hungry?t.feedS:t.full}</small></button>
+      <button class="tile px" data-a="4">${ico('ball')}<b>${t.fetch}</b><small>${t.fetchS}</small></button>
+      <button class="tile px" data-a="5">${ico('moon')}<b>${t.nap}</b><small>${t.napS}</small></button>
+      <button class="tile px" data-tab="play">${ico('mic')}<b>${t.sing}</b><small>${t.singS}</small></button>
+    </div>`;
+  }
+  if(tab==='msgs'){
+    if(!s.msgs.length)return `<p class="empty">${t.none}</p>`;
+    return s.msgs.map(m=>`<button class="row px" data-a="6" data-n="${m.i}">${m.r?ico('mail'):'<span class="dot"></span>'}<span class="t"><b>${esc(m.f)}</b><span>${esc(m.t)}</span></span><span class="when">${when(m.d)}</span></button>`).join('');
+  }
+  if(tab==='play'){
+    return `<h2>${t.kar}</h2>`+s.songs.map((x,i)=>`<button class="row px" data-a="9" data-n="${i}">${ico('note')}<span class="t"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></span></button>`).join('')+
+      `<h2>${t.games}</h2><div class="grid">`+s.games.map((g,i)=>`<button class="tile px" data-a="10" data-n="${i}">${ico('play')}<b>${esc(g[0])}</b><small>${g[1]?t.best+' '+g[1]:'&nbsp;'}</small></button>`).join('')+`</div>`+
+      `<h2>${t.tricks}</h2><div class="chips">`+s.tricks.map((x,i)=>`<button class="chip px" data-a="11" data-n="${i}">${esc(x)}</button>`).join('')+`</div>`;
+  }
+  const opts=[`<option value="-1"${s.al.song<0?' selected':''}>${t.simbaSong}</option>`].concat(s.songs.map((x,i)=>`<option value="${i}"${s.al.song===i?' selected':''}>${esc(x[0])}</option>`)).join('');
+  return pill()+`<div class="set px"><b>${t.lang}</b><div class="seg"><button class="px ${s.lang?'':'on'}" data-a="12" data-n="0">English</button><button class="px ${s.lang?'on':''}" data-a="12" data-n="1">Русский</button></div></div>
+   <div class="set px"><label><b>${t.sound}</b><button class="tog ${s.sound?'on':''}" data-a="13" data-n="${s.sound?0:1}" aria-label="${t.sound}"><i></i></button></label></div>
+   <div class="set px"><label><b>${t.alarmT}</b><button class="tog ${s.al.on?'on':''}" data-al="toggle" aria-label="${t.alarmT}"><i></i></button></label>
+     <label>${t.time}<input type="time" id="alT" value="${hhmm(s.al.min)}"></label>
+     <div class="seg">${t.rep.map((r,i)=>`<button class="px ${s.al.rep===i?'on':''}" data-al="rep" data-n="${i}">${r}</button>`).join('')}</div>
+     <label>${t.song}<select id="alS">${opts}</select></label></div>
+   <button class="row px" data-a="14">${ico('star')}<span class="t"><b>${t.tour}</b></span></button>`;
+}
+function renderNav(){
+  const t=T();const it=[['home','home',t.home],['msgs','mail',t.msgs],['play','play',t.play],['set','gear',t.set]];
+  $('nav').innerHTML=it.map(([k,i,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${ico(i)}${l}${k==='msgs'&&S.unread?`<span class="badge">${S.unread}</span>`:''}</button>`).join('');
+}
+function refresh(){
+  if(!X)return;X.state();S=JSON.parse(outText());
+  document.body.classList.toggle('night',!!S.dark);
+  const meta=document.querySelector('meta[name=theme-color]');const bgc=S.dark?'#231a33':'#f6e3c8';if(meta.content!==bgc)meta.content=bgc;
+  $('lv').innerHTML=`${T().lv} ${S.lv}<span class="bar"><i style="width:${Math.max(0,Math.min(100,((S.xp-S.lo)/Math.max(1,S.hi-S.lo))*100|0))}%"></i></span>`;
+  const c=ctxOf(S);
+  const key=c+'|'+tab+'|'+(c==='tab'?JSON.stringify([S.lang,S.msgs,S.al,S.sound,S.hungry,S.streak,S.days,S.games,tab,!!installEv]):S.ss+'|'+S.lang+'|'+S.mode);
+  renderNav();
+  if(key===lastKey)return;lastKey=key;
+  const p=$('panel');const keep=c==='tab'?p.scrollTop:0;
+  p.innerHTML=c==='tab'?renderTab():renderCtx(c);
+  p.scrollTop=keep;
+}
+// one place for every tap
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;wake();
+  if(b.dataset.tab){tab=b.dataset.tab;lastKey='';if(S&&S.mode===8&&S.sl!==7&&S.sl!==8)act(8);refresh();$('panel').scrollTop=0;return;}
+  if(b.dataset.tap){tap(b.dataset.tap);return;}
+  if(b.dataset.al){const al=S.al;if(b.dataset.al==='toggle')act(15,al.on?0:1,al.min,al.rep);else act(15,al.on?1:0,al.min,+b.dataset.n);return;}
+  const a=b.dataset.a;if(!a)return;
+  if(a==='install'){if(installEv){installEv.prompt();await installEv.userChoice.catch(()=>{});installEv=null;lastKey='';refresh();}return;}
+  if(a==='noinstall'){store.set('simba-noinstall','1');lastKey='';refresh();return;}
+  act(+a,+(b.dataset.n||0));
+  if(a==='6')tab='msgs';
+  if(a==='14'||a==='9'||a==='10'||a==='11'||a==='1'||a==='2'||a==='3'||a==='4'||a==='5')$('hero').scrollIntoView({block:'nearest'});
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='alT'){const [hh,mm]=e.target.value.split(':').map(Number);if(!isNaN(hh))act(15,1,hh*60+mm,S.al.rep);}
+  if(e.target.id==='alS')act(16,+e.target.value);
+});
+// pads: hold-able, like the real buttons
+document.addEventListener('pointerdown',e=>{const p=e.target.closest('[data-pad]');if(!p)return;e.preventDefault();wake();p.classList.add('on');press(p.dataset.pad,true);try{p.setPointerCapture(e.pointerId)}catch(_){}});
+const padUp=e=>{const p=e.target.closest('[data-pad]');if(!p)return;p.classList.remove('on');press(p.dataset.pad,false);setTimeout(refresh,120);};
+document.addEventListener('pointerup',padUp);document.addEventListener('pointercancel',padUp);
+// tapping Simba himself: a pet when he's free, "next" while reading
+$('hero').addEventListener('click',()=>{if(!S)return;wake();if(S.mode===1||S.mode===4)act(1);else if(S.mode===2)tap('top');});
+// keyboard, handy on a computer
+const keys={ArrowUp:'top',ArrowDown:'bot'};
+addEventListener('keydown',e=>{if(e.repeat||!keys[e.key])return;wake();press(keys[e.key],true);});
+addEventListener('keyup',e=>{if(keys[e.key])press(keys[e.key],false);});
 
 async function start(){
   $('loading').style.display='flex';
@@ -264,14 +337,13 @@ async function start(){
   const clock=()=>{const ms=Math.floor(performance.now()-t0)+1000;X.set_time(Date.now(),ms,-new Date().getTimezoneOffset()*60);};
   const saved=store.get(KEY);if(saved){lastSave=saved;call(X.load,saved);}
   clock();X.init();
-  $('loading').style.display='none';
-  if(!store.get('simba-coached'))showCoach();
+  $('loading').style.display='none';fit();
   let fresh=true;
   const step=()=>{clock();if(X.frame())fresh=true;};
-  const loop=()=>{step();if(fresh){fresh=false;draw();edges();stage.classList.toggle('dim',!!X.night());}if(!sending)sendLoop();requestAnimationFrame(loop);};
-  // keep the house ticking about every 10 ms, even between screen refreshes
+  const loop=()=>{step();if(fresh){fresh=false;draw();}if(!sending)sendLoop();requestAnimationFrame(loop);};
   setInterval(step,10);
   requestAnimationFrame(loop);
+  refresh();setInterval(refresh,300);
   setInterval(save,5000);
   weather();locate();setInterval(weather,45*60e3);
   pollLoop();
