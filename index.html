@@ -150,18 +150,53 @@ async function stagePhoto(u){
     X.photo(w,hh,p);X.free(p);
   }catch(e){}
 }
+// messages now come through Simba's helper, which Telegram hands them to instantly
+const HELPER='https://simba.bjorn-m-kemmsies.workers.dev';
+const hfetch=(path,opt={})=>fetch(HELPER+path,{...opt,headers:{...(opt.headers||{}),'x-key':token}});
 async function pollLoop(){
+  try{const r=await (await hfetch('/setup')).json();if(!r.ok)status('Helper: '+(r.description||'not connected'));}catch(e){}
   for(;;){
     try{
-      const off=X.offset();
-      const r=await fetch(api('getUpdates')+`?timeout=25&limit=10&offset=${off}&allowed_updates=%5B%22message%22%2C%22callback_query%22%5D`);
+      const r=await hfetch('/updates?offset='+X.offset());
       const j=await r.json();
-      if(!j.ok){status(j.error_code===409?'Another Simba is online (the house?)':'Telegram: '+(j.description||'error'));await sleep(8000);continue;}
+      if(!j.ok){status('Helper: '+(j.error||'error'));await sleep(8000);continue;}
       status('');
       for(const u of j.result){await stagePhoto(u);call(X.update,JSON.stringify(u));}
-    }catch(e){status('offline… Simba will check again');await sleep(5000);}
+    }catch(e){status('offline… Simba will check again');await sleep(5000);continue;}
+    await sleep(document.hidden?15000:2000);
   }
 }
+// tell the helper who is who, her alarm and her time zone, so it can notify and wake her while the app is closed
+let lastSync='';
+async function syncHelper(){
+  if(!S)return;const st={oid:S.oid,yid:S.yid,lang:S.lang,tz:-new Date().getTimezoneOffset()*60,al:{on:!!S.al.on,min:S.al.min,rep:S.al.rep}};
+  const k=JSON.stringify(st);if(k===lastSync)return;
+  try{const r=await hfetch('/state',{method:'POST',body:k});if(r.ok)lastSync=k;}catch(e){}
+}
+// push notifications (iPhone: only once Simba is on the Home Screen)
+const pushOk=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64=s=>{const p='='.repeat((4-s.length%4)%4);const r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0));};
+async function subscribe(){
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub){const {key}=await (await fetch(HELPER+'/vapid')).json();sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(key)});}
+    await hfetch('/sub',{method:'POST',body:JSON.stringify(sub)});
+    return true;
+  }catch(e){status('Notifications: '+e.message);return false;}
+}
+async function enableNotifs(){
+  if(!pushOk())return;
+  const p=await Notification.requestPermission();
+  if(p==='granted'&&await subscribe()){await hfetch('/test');}
+  lastKey='';refresh();
+}
+const notifBox=()=>{
+  if(!pushOk()||Notification.permission==='granted')return'';
+  const t=T();
+  if(!standalone&&/iPhone|iPad/.test(navigator.userAgent))return'';
+  return `<div class="px" id="pill" style="display:flex">${ico('bell')}<span>${t.notif}</span><button class="chip px" data-a="notif">${t.notifOn}</button></div>`;
+};
 let sending=false;
 async function sendLoop(){
   if(sending)return;sending=true;
@@ -212,8 +247,8 @@ const tap=k=>{press(k,true);press(k,false);};
 const act=(a,n=0,n2=0,n3=-1)=>{wake();X.act(a,n,n2,n3);setTimeout(refresh,60);};
 
 // --- words, in her language
-const L={en:{home:'Home',msgs:'Messages',play:'Play',set:'Settings',pet:'Pet',petS:'He loves it',hug:'Send a hug',hugS:'to Beej',feed:'Feed',feedS:'Dinner time',full:'Not hungry',fetch:'Fetch',fetchS:'Throw the ball',nap:'Nap',napS:'Sleepy time',sing:'Karaoke',singS:'Pick a song',lv:'Level',fed:'meals in a row',days:'days together',alarm:'alarm',none:'No messages yet. Simba will bark when Beej writes!',kar:'Karaoke',games:'Games',tricks:'Tricks',best:'best',lang:'Language',sound:'Sound',alarmT:'Alarm',time:'Time',rep:['Once','Daily','Weekdays'],song:'Wake-up song',simbaSong:"Simba's wake-up song",tour:'Welcome tour again',next:'Next',close:'Close',react:'React',back:'Back',done:'Done',lang2:'Language',top:'TOP',bot:'BOTTOM',quit:'Stop game',beat:'Tap to the beat',stop:'Stop',snooze:'9 more minutes',up:"I'm up!",yes:'Connect',no:'Not now',wait:'Waiting for Beej to send /claim to the bot…',pairQ:'Someone wants to connect',add:'Add Simba to your home screen',addIos:'Tap Share, then “Add to Home Screen”',on:'On',off:'Off',gameHint:'The game shows which button to use',plus10:'+10 min',saveT:'Save',choose:'Choose'},
- ru:{home:'Дом',msgs:'Сообщения',play:'Играть',set:'Настройки',pet:'Погладить',petS:'Ему нравится',hug:'Обнимашки',hugS:'для Биджа',feed:'Покормить',feedS:'Время ужина',full:'Не голоден',fetch:'Мячик',fetchS:'Брось мяч',nap:'Поспать',napS:'Сонное время',sing:'Караоке',singS:'Выбери песню',lv:'Уровень',fed:'кормлений подряд',days:'дней вместе',alarm:'будильник',none:'Пока нет сообщений. Симба залает, когда Бидж напишет!',kar:'Караоке',games:'Игры',tricks:'Трюки',best:'рекорд',lang:'Язык',sound:'Звук',alarmT:'Будильник',time:'Время',rep:['Один раз','Каждый день','По будням'],song:'Песня будильника',simbaSong:'Песенка Симбы',tour:'Экскурсия ещё раз',next:'Дальше',close:'Закрыть',react:'Ответить',back:'Назад',done:'Готово',lang2:'Язык',top:'ВЕРХ',bot:'НИЗ',quit:'Закончить игру',beat:'Стучи в такт',stop:'Стоп',snooze:'Ещё 9 минут',up:'Я встала!',yes:'Подключить',no:'Не сейчас',wait:'Ждём, пока Бидж отправит боту /claim…',pairQ:'Кто-то хочет подключиться',add:'Добавь Симбу на главный экран',addIos:'Нажми «Поделиться», затем «На экран Домой»',on:'Вкл',off:'Выкл',gameHint:'Игра подскажет, какую кнопку нажать',plus10:'+10 мин',saveT:'Сохранить',choose:'Выбрать'}};
+const L={en:{home:'Home',msgs:'Messages',play:'Play',set:'Settings',pet:'Pet',petS:'He loves it',hug:'Send a hug',hugS:'to Beej',feed:'Feed',feedS:'Dinner time',full:'Not hungry',fetch:'Fetch',fetchS:'Throw the ball',nap:'Nap',napS:'Sleepy time',sing:'Karaoke',singS:'Pick a song',lv:'Level',fed:'meals in a row',days:'days together',alarm:'alarm',none:'No messages yet. Simba will bark when Beej writes!',kar:'Karaoke',games:'Games',tricks:'Tricks',best:'best',lang:'Language',sound:'Sound',alarmT:'Alarm',time:'Time',rep:['Once','Daily','Weekdays'],song:'Wake-up song',simbaSong:"Simba's wake-up song",tour:'Welcome tour again',next:'Next',close:'Close',react:'React',back:'Back',done:'Done',lang2:'Language',top:'TOP',bot:'BOTTOM',quit:'Stop game',beat:'Tap to the beat',stop:'Stop',snooze:'9 more minutes',up:"I'm up!",yes:'Connect',no:'Not now',wait:'Waiting for Beej to send /claim to the bot…',pairQ:'Someone wants to connect',add:'Add Simba to your home screen',addIos:'Tap Share, then “Add to Home Screen”',on:'On',off:'Off',gameHint:'The game shows which button to use',plus10:'+10 min',saveT:'Save',choose:'Choose',notif:'Get a ping when Beej writes, and Simba\'s alarm',notifOn:'Turn on'},
+ ru:{home:'Дом',msgs:'Сообщения',play:'Играть',set:'Настройки',pet:'Погладить',petS:'Ему нравится',hug:'Обнимашки',hugS:'для Биджа',feed:'Покормить',feedS:'Время ужина',full:'Не голоден',fetch:'Мячик',fetchS:'Брось мяч',nap:'Поспать',napS:'Сонное время',sing:'Караоке',singS:'Выбери песню',lv:'Уровень',fed:'кормлений подряд',days:'дней вместе',alarm:'будильник',none:'Пока нет сообщений. Симба залает, когда Бидж напишет!',kar:'Караоке',games:'Игры',tricks:'Трюки',best:'рекорд',lang:'Язык',sound:'Звук',alarmT:'Будильник',time:'Время',rep:['Один раз','Каждый день','По будням'],song:'Песня будильника',simbaSong:'Песенка Симбы',tour:'Экскурсия ещё раз',next:'Дальше',close:'Закрыть',react:'Ответить',back:'Назад',done:'Готово',lang2:'Язык',top:'ВЕРХ',bot:'НИЗ',quit:'Закончить игру',beat:'Стучи в такт',stop:'Стоп',snooze:'Ещё 9 минут',up:'Я встала!',yes:'Подключить',no:'Не сейчас',wait:'Ждём, пока Бидж отправит боту /claim…',pairQ:'Кто-то хочет подключиться',add:'Добавь Симбу на главный экран',addIos:'Нажми «Поделиться», затем «На экран Домой»',on:'Вкл',off:'Выкл',gameHint:'Игра подскажет, какую кнопку нажать',plus10:'+10 мин',saveT:'Сохранить',choose:'Выбрать',notif:'Уведомления о сообщениях от Биджа и будильник Симбы',notifOn:'Включить'}};
 let S=null,tab='home',lastKey='';
 const T=()=>L[S&&S.lang?'ru':'en'];
 const hhmm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
@@ -253,7 +288,7 @@ function renderTab(){
   if(tab==='home'){
     const al=s.al.on?hhmm(s.al.min):'—';
     const pct=Math.max(0,Math.min(100,((s.xp-s.lo)/Math.max(1,s.hi-s.lo))*100|0));
-    return pill()+`<div class="stats"><div class="stat px"><b>${s.streak}</b><small>${t.fed}</small></div><div class="stat px"><b>${s.days}</b><small>${t.days}</small></div><div class="stat px"><b>${al}</b><small>${t.alarm}</small></div></div>
+    return pill()+notifBox()+`<div class="stats"><div class="stat px"><b>${s.streak}</b><small>${t.fed}</small></div><div class="stat px"><b>${s.days}</b><small>${t.days}</small></div><div class="stat px"><b>${al}</b><small>${t.alarm}</small></div></div>
     <div class="grid">
       <button class="tile px" data-a="1">${ico('paw')}<b>${t.pet}</b><small>${t.petS}</small></button>
       <button class="tile px" data-a="2">${ico('heart')}<b>${t.hug}</b><small>${t.hugS}</small></button>
@@ -273,7 +308,7 @@ function renderTab(){
       `<h2>${t.tricks}</h2><div class="chips">`+s.tricks.map((x,i)=>`<button class="chip px" data-a="11" data-n="${i}">${esc(x)}</button>`).join('')+`</div>`;
   }
   const opts=[`<option value="-1"${s.al.song<0?' selected':''}>${t.simbaSong}</option>`].concat(s.songs.map((x,i)=>`<option value="${i}"${s.al.song===i?' selected':''}>${esc(x[0])}</option>`)).join('');
-  return pill()+`<div class="set px"><b>${t.lang}</b><div class="seg"><button class="px ${s.lang?'':'on'}" data-a="12" data-n="0">English</button><button class="px ${s.lang?'on':''}" data-a="12" data-n="1">Русский</button></div></div>
+  return pill()+notifBox()+`<div class="set px"><b>${t.lang}</b><div class="seg"><button class="px ${s.lang?'':'on'}" data-a="12" data-n="0">English</button><button class="px ${s.lang?'on':''}" data-a="12" data-n="1">Русский</button></div></div>
    <div class="set px"><label><b>${t.sound}</b><button class="tog ${s.sound?'on':''}" data-a="13" data-n="${s.sound?0:1}" aria-label="${t.sound}"><i></i></button></label></div>
    <div class="set px"><label><b>${t.alarmT}</b><button class="tog ${s.al.on?'on':''}" data-al="toggle" aria-label="${t.alarmT}"><i></i></button></label>
      <label>${t.time}<input type="time" id="alT" value="${hhmm(s.al.min)}"></label>
@@ -292,7 +327,7 @@ function refresh(){
   $('lv').innerHTML=`${T().lv} ${S.lv}<span class="bar"><i style="width:${Math.max(0,Math.min(100,((S.xp-S.lo)/Math.max(1,S.hi-S.lo))*100|0))}%"></i></span>`;
   const c=ctxOf(S);
   const key=c+'|'+tab+'|'+(c==='tab'?JSON.stringify([S.lang,S.msgs,S.al,S.sound,S.hungry,S.streak,S.days,S.games,tab,!!installEv]):S.ss+'|'+S.lang+'|'+S.mode);
-  renderNav();
+  renderNav();syncHelper();
   if(key===lastKey)return;lastKey=key;
   const p=$('panel');const keep=c==='tab'?p.scrollTop:0;
   p.innerHTML=c==='tab'?renderTab():renderCtx(c);
@@ -306,6 +341,7 @@ document.addEventListener('click',async e=>{
   if(b.dataset.al){const al=S.al;if(b.dataset.al==='toggle')act(15,al.on?0:1,al.min,al.rep);else act(15,al.on?1:0,al.min,+b.dataset.n);return;}
   const a=b.dataset.a;if(!a)return;
   if(a==='install'){if(installEv){installEv.prompt();await installEv.userChoice.catch(()=>{});installEv=null;lastKey='';refresh();}return;}
+  if(a==='notif'){enableNotifs();return;}
   if(a==='noinstall'){store.set('simba-noinstall','1');lastKey='';refresh();return;}
   act(+a,+(b.dataset.n||0));
   if(a==='6')tab='msgs';
@@ -347,6 +383,9 @@ async function start(){
   setInterval(save,5000);
   weather();locate();setInterval(weather,45*60e3);
   pollLoop();
+  if(pushOk()&&Notification.permission==='granted')subscribe();
+  if(location.hash.includes('alarm')){setTimeout(()=>{X.act(20,0,0,-1);refresh();},800);history.replaceState(null,'',location.pathname+location.hash.replace(/#?alarm/,''));}
+  navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='alarm')X.act(20,0,0,-1);});
 }
 if(!token){$('gate').style.display='flex';$('loading').style.display='none';}
 else start();
