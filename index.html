@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Simba</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a1d3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Simba">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+/* VOICE: a toy, warm and small. IDEA: the doghouse itself, held in the hand.
+   PICTURE: Simba's screen inside a wooden house front. COLOUR: night plum, warm wood, cream.
+   TYPE: system rounded. LAYOUT: house on top, two big paw buttons under it (side by side in landscape). */
+:root{--night:#2a1d3a;--wood:#b8723f;--wood2:#8c4f26;--roof:#c94f45;--cream:#fff3e2;--ink:#3a2418}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--night);color:var(--cream);font:16px/1.4 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;overflow:hidden;touch-action:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,28px);
+  padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.house{position:relative;width:min(94vw,560px);padding:0 4% 5%;background:linear-gradient(var(--wood),var(--wood2));border-radius:0 0 18px 18px;box-shadow:0 18px 40px #0007}
+.house::before{content:"";position:absolute;left:-6%;right:-6%;bottom:100%;height:clamp(46px,16vw,96px);background:var(--roof);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 -2px 0 #e8786c)}
+.house::after{content:"";position:absolute;left:46%;width:8%;bottom:calc(100% + clamp(14px,5vw,30px));aspect-ratio:1;border-radius:50%;background:#ffd98a;box-shadow:0 0 18px #ffd98a88}
+.screen{display:block;width:100%;aspect-ratio:320/170;image-rendering:pixelated;image-rendering:crisp-edges;border:6px solid #3b2516;border-radius:10px;background:#000;transition:filter .8s}
+.screen.dim{filter:brightness(.45)}
+.pad{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(94vw,560px)}
+.row{display:flex;gap:14px;width:100%}
+.btn{flex:1;height:clamp(64px,11vh,96px);border:0;border-radius:22px;font-weight:600;font-size:18px;line-height:1.1;font-family:inherit;color:var(--ink);background:var(--cream);box-shadow:0 6px 0 #c9a98a;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.btn small{font-weight:500;font-size:13px;opacity:.65}
+.btn.on{transform:translateY(5px);box-shadow:0 1px 0 #c9a98a;background:#ffe2c4}
+.btn.top{background:#ffd6c9}
+.menu{height:44px;padding:0 22px;border-radius:22px;border:2px solid #ffffff44;background:transparent;color:var(--cream);font-weight:500;font-size:15px;font-family:inherit}
+.menu.on{background:#ffffff22}
+.tip{font-size:13px;opacity:.6;text-align:center;max-width:30em}
+@media (orientation:landscape) and (max-height:560px){
+  #app{flex-direction:row}
+  #app{padding-top:max(40px,env(safe-area-inset-top))}
+  .house{width:min(64vw,calc((100vh - 110px) * 1.75))}
+  .house::before{height:clamp(24px,10vh,60px)}
+  .house::after{bottom:calc(100% + clamp(8px,3vh,20px))}
+  .pad{width:min(30vw,260px)}
+  .row{flex-direction:column}
+  .btn{flex:none;height:clamp(56px,24vh,110px)}
+}
+#gate{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center;background:var(--night)}
+#gate h1{font-size:28px;margin:0}
+#gate input{width:min(90vw,420px);height:48px;border-radius:12px;border:0;padding:0 14px;font:16px ui-monospace,monospace}
+#gate button{height:48px;padding:0 28px;border-radius:24px;border:0;background:var(--cream);color:var(--ink);font-weight:600;font-size:16px;font-family:inherit}
+#status{position:fixed;left:0;right:0;bottom:max(4px,env(safe-area-inset-bottom));text-align:center;font-size:12px;opacity:.5;pointer-events:none}
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--night)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="house"><canvas class="screen" id="scr" width="320" height="170"></canvas></div>
+  <div class="pad">
+    <div class="row">
+      <button class="btn top" id="bTop">TOP<small>ВЕРХ</small></button>
+      <button class="btn" id="bBot">BOTTOM<small>НИЗ</small></button>
+    </div>
+    <button class="menu" id="bBoth">both buttons · обе кнопки</button>
+  </div>
+</div>
+<div id="gate">
+  <h1>Simba's Mansion</h1>
+  <p>Open the link Beej sent you, or paste Simba's key here.<br>Открой ссылку от Биджа или вставь ключ сюда.</p>
+  <input id="key" placeholder="1234567890:AA..." autocomplete="off" spellcheck="false">
+  <button id="keyGo">Start · Старт</button>
+</div>
+<div id="loading">Simba is waking up… 🐾</div>
+<div id="status"></div>
+<script>
+{
+const KEY='simba-state', TOKEN='simba-token';
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+// --- Simba's key: arrives once in the link (#t=...), then lives only on this phone
+let token=store.get(TOKEN);
+const h=location.hash.match(/t=([0-9]+:[A-Za-z0-9_-]+)/);
+if(h){token=h[1];store.set(TOKEN,token);history.replaceState(null,'',location.pathname+location.search);}
+
+const dec=new TextDecoder(), enc=new TextEncoder();
+let X, mem;
+const str=s=>{const b=enc.encode(s+'\0');const p=X.alloc(b.length);new Uint8Array(mem.buffer,p,b.length).set(b);return p;};
+const call=(fn,s)=>{const p=str(s);fn(p);X.free(p);};
+const outText=()=>dec.decode(new Uint8Array(mem.buffer,X.out_ptr(),X.out_len()));
+
+// --- sound: Simba's little buzzer, as a soft square wave
+let ac=null;
+const wake=()=>{try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){}};
+const tone=(f,f2,ms,duty)=>{
+  if(!ac||ac.state!=='running')return;
+  const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
+  o.type='square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.linearRampToValueAtTime(f2,t+ms/1000);
+  const v=0.06*Math.min(1,(duty||512)/512);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+0.005);g.gain.setValueAtTime(v,t+Math.max(0.006,ms/1000-0.012));g.gain.linearRampToValueAtTime(0,t+ms/1000);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+ms/1000+0.02);
+};
+
+// --- WASI basics the compiled code expects
+const wasi={environ_get:()=>0,environ_sizes_get:(a,b)=>{const v=new DataView(mem.buffer);v.setUint32(a,0,true);v.setUint32(b,0,true);return 0;},
+  fd_seek:()=>70,fd_close:()=>0,proc_exit:c=>{throw new Error('exit '+c)},
+  fd_write:(fd,iov,n,out)=>{const v=new DataView(mem.buffer);let t=0;for(let i=0;i<n;i++)t+=v.getUint32(iov+i*8+4,true);v.setUint32(out,t,true);return 0;}};
+
+// --- screen
+const cv=$('scr'),cx=cv.getContext('2d'),img=cx.createImageData(320,170),px32=new Uint32Array(img.data.buffer);
+const lut=new Uint32Array(65536);
+for(let c=0;c<65536;c++){const r=(c>>11)&31,g=(c>>5)&63,b=c&31;lut[c]=0xff000000|(((b<<3)|(b>>2))<<16)|(((g<<2)|(g>>4))<<8)|((r<<3)|(r>>2));}
+const draw=()=>{const fb=new Uint8Array(mem.buffer,X.fb(),320*170*2);for(let i=0,j=0;i<54400;i++,j+=2)px32[i]=lut[(fb[j]<<8)|fb[j+1]];cx.putImageData(img,0,0);};
+
+// --- buttons: hold-able, multi-touch, plus a "both" helper and keyboard for testing
+const st={top:0,bot:0,both:0};
+const push=()=>X&&X.btn(st.top||st.both?1:0,st.bot||st.both?1:0);
+const hold=(el,k)=>{
+  let t0=0;
+  const dn=e=>{e.preventDefault();wake();t0=performance.now();st[k]=1;el.classList.add('on');push();try{el.setPointerCapture(e.pointerId)}catch(_){}};
+  const up=e=>{e.preventDefault();const left=90-(performance.now()-t0);   // a quick tap still counts
+    setTimeout(()=>{st[k]=0;el.classList.remove('on');push();},Math.max(0,left));};
+  el.addEventListener('pointerdown',dn);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('contextmenu',e=>e.preventDefault());
+};
+hold($('bTop'),'top');hold($('bBot'),'bot');hold($('bBoth'),'both');
+const keys={ArrowUp:'top',ArrowDown:'bot',' ':'both'};
+addEventListener('keydown',e=>{const k=keys[e.key];if(k&&!e.repeat){wake();st[k]=1;push();}});
+addEventListener('keyup',e=>{const k=keys[e.key];if(k){st[k]=0;push();}});
+
+// --- Telegram: the page is Simba's postman
+const api=m=>`https://api.telegram.org/bot${token}/${m}`;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const status=t=>{$('status').textContent=t||'';};
+async function stagePhoto(u){
+  const ph=u.message&&u.message.photo; if(!ph||!ph.length)return;
+  let best=ph[0];for(const p of ph)if(p.width<=400&&p.width>=best.width)best=p;
+  try{
+    const f=await (await fetch(api('getFile')+'?file_id='+encodeURIComponent(best.file_id))).json();
+    const blob=await (await fetch(`https://api.telegram.org/file/bot${token}/${f.result.file_path}`)).blob();
+    const bmp=await createImageBitmap(blob);
+    let w=bmp.width,hh=bmp.height;while(w>400||hh>300){w>>=1;hh>>=1;}
+    const c=new OffscreenCanvas(w,hh),g=c.getContext('2d');g.drawImage(bmp,0,0,w,hh);
+    const d=g.getImageData(0,0,w,hh).data,p=X.alloc(w*hh*2),o=new Uint16Array(mem.buffer,p,w*hh);
+    for(let i=0;i<w*hh;i++){const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];o[i]=((r&0xF8)<<8)|((gg&0xFC)<<3)|(b>>3);}
+    X.photo(w,hh,p);X.free(p);
+  }catch(e){}
+}
+async function pollLoop(){
+  for(;;){
+    try{
+      const off=X.offset();
+      const r=await fetch(api('getUpdates')+`?timeout=25&limit=10&offset=${off}&allowed_updates=%5B%22message%22%2C%22callback_query%22%5D`);
+      const j=await r.json();
+      if(!j.ok){status(j.error_code===409?'Another Simba is online (the house?)':'Telegram: '+(j.description||'error'));await sleep(8000);continue;}
+      status('');
+      for(const u of j.result){await stagePhoto(u);call(X.update,JSON.stringify(u));}
+    }catch(e){status('offline… Simba will check again');await sleep(5000);}
+  }
+}
+let sending=false;
+async function sendLoop(){
+  if(sending)return;sending=true;
+  try{while(X.next_out()){const o=JSON.parse(outText());
+    for(let i=0;i<3;i++){try{const r=await fetch(api(o.m),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o.b)});if(r.ok||r.status<500)break;}catch(e){}await sleep(1500);}
+  }}finally{sending=false;}
+}
+
+// --- weather where she is (falls back to Klagenfurt)
+let lat=46.62,lon=14.31;
+async function weather(){
+  try{
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`;
+    const d=await (await fetch(u)).json();
+    X.weather(lat,lon,d.utc_offset_seconds|0,d.current.temperature_2m,d.current.weather_code|0,d.current.is_day|0,d.daily.temperature_2m_max[0],d.daily.temperature_2m_min[0],d.daily.precipitation_probability_max[0]|0);
+  }catch(e){}
+}
+const locate=()=>{try{navigator.geolocation.getCurrentPosition(p=>{lat=p.coords.latitude;lon=p.coords.longitude;weather();},()=>{},{maximumAge:3600e3,timeout:15000});}catch(e){}};
+
+// --- saving: settings, messages, songs stay on this phone
+let lastSave='';
+const save=()=>{if(!X)return;X.save();const s=outText();if(s!==lastSave){lastSave=s;store.set(KEY,s);}};
+addEventListener('visibilitychange',()=>{if(document.hidden)save();});
+addEventListener('pagehide',save);
+
+async function start(){
+  $('loading').style.display='flex';
+  const imports={wasi_snapshot_preview1:wasi,env:{tone}};
+  let inst;
+  try{inst=(await WebAssembly.instantiateStreaming(fetch('simba.wasm'),imports)).instance;}
+  catch(e){inst=(await WebAssembly.instantiate(await (await fetch('simba.wasm')).arrayBuffer(),imports)).instance;}
+  X=inst.exports;mem=X.memory;X._initialize();
+  const t0=performance.now();
+  const clock=()=>{const ms=Math.floor(performance.now()-t0)+1000;X.set_time(Date.now(),ms,-new Date().getTimezoneOffset()*60);};
+  const saved=store.get(KEY);if(saved){lastSave=saved;call(X.load,saved);}
+  clock();X.init();
+  $('loading').style.display='none';
+  let fresh=true;
+  const step=()=>{clock();if(X.frame())fresh=true;};
+  const loop=()=>{step();if(fresh){fresh=false;draw();$('scr').classList.toggle('dim',!!X.night());}if(!sending)sendLoop();requestAnimationFrame(loop);};
+  // keep the house ticking about every 10 ms, even between screen refreshes
+  setInterval(step,10);
+  requestAnimationFrame(loop);
+  setInterval(save,5000);
+  weather();locate();setInterval(weather,45*60e3);
+  pollLoop();
+}
+if(!token){$('gate').style.display='flex';$('loading').style.display='none';}
+else start();
+$('keyGo').onclick=()=>{const v=$('key').value.trim();if(/^[0-9]+:[A-Za-z0-9_-]+$/.test(v)){token=v;store.set(TOKEN,v);$('gate').style.display='none';start();}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
